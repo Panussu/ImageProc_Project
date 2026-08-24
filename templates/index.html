@@ -17,6 +17,9 @@
         } catch (e) {}
       })();
     </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
   </head>
   <body>
@@ -29,7 +32,11 @@
         </span>
       </a>
       <div class="topbar-actions">
-        <span class="local-pill"><span></span> Running locally</span>
+        <span class="local-pill"><span></span> <span data-i18n="local_pill">Running locally</span></span>
+        <button id="lang-toggle" class="lang-toggle-btn" type="button" aria-label="Toggle language" title="Switch language">
+          <span class="lang-icon" aria-hidden="true">🌐</span>
+          <span class="lang-label">TH</span>
+        </button>
         <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle theme" title="Switch theme">
           <svg class="theme-icon sun-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"></circle>
@@ -43,7 +50,7 @@
             <path d="m19.07 4.93-1.41 1.41"></path>
           </svg>
           <svg class="theme-icon moon-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            <path d="M12 3a6 6 0 0 0 9 9 9 0 1 1-9-9Z"></path>
           </svg>
           <span class="theme-label">Default</span>
         </button>
@@ -52,46 +59,46 @@
 
     <div class="app-shell">
       <aside class="settings-panel">
-        <p class="eyebrow">Model</p>
+        <p class="eyebrow" data-i18n="model_eyebrow">Model</p>
         <h2>Pose Landmarker (Full)</h2>
-        <p class="muted">Detect up to 33 body landmarks for each pose.</p>
+        <p class="muted" data-i18n="model_desc">Detect up to 33 body landmarks for each pose.</p>
 
         <hr>
 
-        <p class="eyebrow">Settings</p>
+        <p class="eyebrow" data-i18n="settings_eyebrow">Settings</p>
         <label class="setting">
-          <span>Number of poses <output id="num-poses-value">1</output></span>
+          <span><span data-i18n="num_poses">Number of poses</span> <output id="num-poses-value">1</output></span>
           <input id="num-poses" type="range" min="1" max="5" step="1" value="1">
         </label>
         <label class="setting">
-          <span>Detection confidence <output id="detection-value">0.5</output></span>
+          <span><span data-i18n="detection_conf">Detection confidence</span> <output id="detection-value">0.5</output></span>
           <input id="detection" type="range" min="0" max="1" step="0.1" value="0.5">
         </label>
         <label class="setting">
-          <span>Presence confidence <output id="presence-value">0.5</output></span>
+          <span><span data-i18n="presence_conf">Presence confidence</span> <output id="presence-value">0.5</output></span>
           <input id="presence" type="range" min="0" max="1" step="0.1" value="0.5">
         </label>
         <label class="setting">
-          <span>Tracking confidence <output id="tracking-value">0.5</output></span>
+          <span><span data-i18n="tracking_conf">Tracking confidence</span> <output id="tracking-value">0.5</output></span>
           <input id="tracking" type="range" min="0" max="1" step="0.1" value="0.5">
         </label>
 
         <div class="legend-key" aria-label="Landmark color key">
-          <span><i class="dot left-dot"></i> Left side</span>
-          <span><i class="dot right-dot"></i> Right side</span>
-          <span><i class="dot center-dot"></i> Center</span>
+          <span><i class="dot left-dot"></i> <span data-i18n="legend_left">Left side</span></span>
+          <span><i class="dot right-dot"></i> <span data-i18n="legend_right">Right side</span></span>
+          <span><i class="dot center-dot"></i> <span data-i18n="legend_center">Center</span></span>
         </div>
       </aside>
 
       <main class="workspace">
         <div class="workspace-heading">
           <div>
-            <p class="eyebrow">Computer vision demo</p>
-            <h1>Human pose detection</h1>
+            <p class="eyebrow" data-i18n="demo_eyebrow">Computer vision demo</p>
+            <h1 data-i18n="main_title">Human pose detection</h1>
           </div>
           <div class="mode-switch" role="tablist" aria-label="Input mode">
-            <button id="image-tab" class="mode-button active" role="tab" aria-selected="true">Image</button>
-            <button id="webcam-tab" class="mode-button" role="tab" aria-selected="false">Webcam</button>
+            <button id="image-tab" class="mode-button active" role="tab" aria-selected="true" data-i18n="tab_image">Image</button>
+            <button id="webcam-tab" class="mode-button" role="tab" aria-selected="false" data-i18n="tab_webcam">Webcam</button>
           </div>
         </div>
 
@@ -100,15 +107,15 @@
             <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
             <div id="upload-prompt" class="upload-prompt">
               <div class="upload-icon" aria-hidden="true">&#8593;</div>
-              <h2>Upload a person image</h2>
-              <p>JPEG, PNG, or WebP up to 12 MB</p>
-              <button id="choose-image" class="primary-button" type="button">Choose image</button>
+              <h2 data-i18n="upload_title">Upload a person image</h2>
+              <p data-i18n="upload_desc">JPEG, PNG, or WebP up to 12 MB</p>
+              <button id="choose-image" class="primary-button" type="button" data-i18n="btn_choose_image">Choose image</button>
             </div>
             <img id="image-result" alt="Selected image or pose detection result" hidden>
           </div>
           <div class="viewer-actions">
-            <button id="run-image" class="primary-button" type="button" disabled>Detect pose</button>
-            <button id="replace-image" class="secondary-button" type="button" hidden>Upload new image</button>
+            <button id="run-image" class="primary-button" type="button" disabled data-i18n="btn_detect_pose">Detect pose</button>
+            <button id="replace-image" class="secondary-button" type="button" hidden data-i18n="btn_replace_image">Upload new image</button>
           </div>
         </section>
 
@@ -117,13 +124,13 @@
             <img id="webcam-stream" alt="Live webcam pose detection stream" hidden>
             <div id="camera-placeholder" class="camera-placeholder">
               <div class="camera-icon" aria-hidden="true">&#9679;</div>
-              <h2>Webcam is off</h2>
-              <p>Start the camera to detect poses in real time.</p>
+              <h2 data-i18n="webcam_off_title">Webcam is off</h2>
+              <p data-i18n="webcam_off_desc">Start the camera to detect poses in real time.</p>
             </div>
           </div>
           <div class="viewer-actions">
-            <button id="start-camera" class="primary-button" type="button">Start webcam</button>
-            <button id="stop-camera" class="secondary-button" type="button" disabled>Stop webcam</button>
+            <button id="start-camera" class="primary-button" type="button" data-i18n="btn_start_camera">Start webcam</button>
+            <button id="stop-camera" class="secondary-button" type="button" disabled data-i18n="btn_stop_camera">Stop webcam</button>
           </div>
         </section>
 
@@ -134,10 +141,10 @@
         </div>
 
         <details class="landmark-list">
-          <summary>33 detected landmark indices</summary>
+          <summary id="landmark-summary" data-i18n="landmark_summary">33 detected landmark indices</summary>
           <ol start="0">
             {% for index, name in landmarks %}
-              <li value="{{ index }}"><span>{{ index }}</span>{{ name }}</li>
+              <li value="{{ index }}"><span>{{ index }}</span><span class="landmark-name" data-index="{{ index }}">{{ name }}</span></li>
             {% endfor %}
           </ol>
         </details>

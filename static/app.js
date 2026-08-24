@@ -1,6 +1,8 @@
 const elements = {
   themeToggle: document.querySelector("#theme-toggle"),
   themeLabel: document.querySelector("#theme-toggle .theme-label"),
+  langToggle: document.querySelector("#lang-toggle"),
+  langLabel: document.querySelector("#lang-toggle .lang-label"),
   imageTab: document.querySelector("#image-tab"),
   webcamTab: document.querySelector("#webcam-tab"),
   imagePanel: document.querySelector("#image-panel"),
@@ -29,6 +31,114 @@ let selectedFile = null;
 let previewUrl = null;
 let webcamRunning = false;
 let settingsRestartTimer = null;
+let currentLang = "th";
+
+const translations = {
+  en: {
+    local_pill: "Running locally",
+    model_eyebrow: "Model",
+    model_desc: "Detect up to 33 body landmarks for each pose.",
+    settings_eyebrow: "Settings",
+    num_poses: "Number of poses",
+    detection_conf: "Detection confidence",
+    presence_conf: "Presence confidence",
+    tracking_conf: "Tracking confidence",
+    legend_left: "Left side",
+    legend_right: "Right side",
+    legend_center: "Center",
+    demo_eyebrow: "Computer vision demo",
+    main_title: "Human pose detection",
+    tab_image: "Image",
+    tab_webcam: "Webcam",
+    upload_title: "Upload a person image",
+    upload_desc: "JPEG, PNG, or WebP up to 12 MB",
+    btn_choose_image: "Choose image",
+    btn_detect_pose: "Detect pose",
+    btn_replace_image: "Upload new image",
+    webcam_off_title: "Webcam is off",
+    webcam_off_desc: "Start the camera to detect poses in real time.",
+    btn_start_camera: "Start webcam",
+    btn_stop_camera: "Stop webcam",
+    landmark_summary: "33 detected landmark indices",
+
+    status_idle_image: "Ready. Choose an image or open the webcam.",
+    status_idle_webcam: "Start the webcam when ready.",
+    status_image_ready: "Image ready. Select Detect pose.",
+    status_detecting: "Detecting pose locally...",
+    status_no_pose: "No pose was detected. Try another image or lower the confidence settings.",
+    status_poses_found: (count) => `${count} pose${count === 1 ? "" : "s"} detected.`,
+    status_webcam_running: "Webcam detection is running locally.",
+    status_webcam_stopped: "Webcam stopped.",
+    status_webcam_error: "The webcam could not be opened. Check the camera index and close other apps using it.",
+    status_invalid_file: "Choose a JPEG, PNG, or WebP image.",
+    status_file_too_large: "The selected image is larger than 12 MB.",
+
+    landmarks: [
+      "Nose", "Left eye (inner)", "Left eye", "Left eye (outer)",
+      "Right eye (inner)", "Right eye", "Right eye (outer)",
+      "Left ear", "Right ear", "Mouth (left)", "Mouth (right)",
+      "Left shoulder", "Right shoulder", "Left elbow", "Right elbow",
+      "Left wrist", "Right wrist", "Left pinky", "Right pinky",
+      "Left index", "Right index", "Left thumb", "Right thumb",
+      "Left hip", "Right hip", "Left knee", "Right knee",
+      "Left ankle", "Right ankle", "Left heel", "Right heel",
+      "Left foot index", "Right foot index"
+    ]
+  },
+  th: {
+    local_pill: "ทำงานแบบโลคอล",
+    model_eyebrow: "โมเดล",
+    model_desc: "ตรวจจับจุดสำคัญของร่างกายสูงสุด 33 จุดต่อหนึ่งโพส",
+    settings_eyebrow: "การตั้งค่า",
+    num_poses: "จำนวนโพสที่ตรวจจับ",
+    detection_conf: "ความเชื่อมั่นการตรวจจับ",
+    presence_conf: "ความเชื่อมั่นการปรากฏ",
+    tracking_conf: "ความเชื่อมั่นการติดตาม",
+    legend_left: "ฝั่งซ้าย",
+    legend_right: "ฝั่งขวา",
+    legend_center: "ตรงกลาง",
+    demo_eyebrow: "การสาธิตคอมพิวเตอร์วิชัน",
+    main_title: "การตรวจจับท่าทางมนุษย์",
+    tab_image: "รูปภาพ",
+    tab_webcam: "เว็บแคม",
+    upload_title: "อัปโหลดรูปภาพบุคคล",
+    upload_desc: "JPEG, PNG หรือ WebP ขนาดไม่เกิน 12 MB",
+    btn_choose_image: "เลือกรูปภาพ",
+    btn_detect_pose: "ตรวจจับท่าทาง",
+    btn_replace_image: "อัปโหลดรูปใหม่",
+    webcam_off_title: "เว็บแคมปิดอยู่",
+    webcam_off_desc: "เปิดกล้องเพื่อตรวจจับท่าทางแบบเรียลไทม์",
+    btn_start_camera: "เปิดเว็บแคม",
+    btn_stop_camera: "ปิดเว็บแคม",
+    landmark_summary: "ดัชนีจุดแลนด์มาร์กทั้ง 33 จุด",
+
+    status_idle_image: "พร้อมใช้งาน เลือกรูปภาพหรือเปิดเว็บแคม",
+    status_idle_webcam: "เปิดกล้องเมื่อพร้อมใช้งาน",
+    status_image_ready: "รูปภาพพร้อมแล้ว กดปุ่มตรวจจับท่าทาง",
+    status_detecting: "กำลังตรวจจับท่าทาง...",
+    status_no_pose: "ไม่พบท่าทาง ลองใช้รูปอื่นหรือลดค่าความเชื่อมั่น",
+    status_poses_found: (count) => `ตรวจพบ ${count} ท่าทาง`,
+    status_webcam_running: "การตรวจจับด้วยเว็บแคมกำลังทำงาน",
+    status_webcam_stopped: "ปิดเว็บแคมแล้ว",
+    status_webcam_error: "ไม่สามารถเปิดเว็บแคมได้ ตรวจสอบดัชนีกล้องหรือปิดแอปอื่นที่ใช้กล้องอยู่",
+    status_invalid_file: "กรุณาเลือกไฟล์รูปภาพ JPEG, PNG หรือ WebP",
+    status_file_too_large: "ไฟล์รูปภาพมีขนาดใหญ่เกิน 12 MB",
+
+    landmarks: [
+      "จมูก", "ตาซ้าย (ด้านใน)", "ตาซ้าย", "ตาซ้าย (ด้านนอก)",
+      "ตาขวา (ด้านใน)", "ตาขวา", "ตาขวา (ด้านนอก)",
+      "หูซ้าย", "หูขวา", "มุมปากซ้าย", "มุมปากขวา",
+      "ไหล่ซ้าย", "ไหล่ขวา", "ข้อศอกซ้าย", "ข้อศอกขวา",
+      "ข้อมือซ้าย", "ข้อมือขวา", "นิ้วก้อยซ้าย", "นิ้วก้อยขวา",
+      "นิ้วชี้ซ้าย", "นิ้วชี้ขวา", "นิ้วหัวแม่มือซ้าย", "นิ้วหัวแม่มือขวา",
+      "สะโพกซ้าย", "สะโพกขวา", "หัวเข่าซ้าย", "หัวเข่าขวา",
+      "ข้อเท้าซ้าย", "ข้อเท้าขวา", "ส้นเท้าซ้าย", "ส้นเท้าขวา",
+      "ปลายเท้าซ้าย", "ปลายเท้าขวา"
+    ]
+  }
+};
+
+let lastStatusState = { key: "status_idle_image", type: "", metrics: "", args: null, rawMessage: "" };
 
 function applyTheme(theme) {
   const isDark = theme === "dark";
@@ -61,10 +171,83 @@ function initTheme() {
   }
 }
 
-function setStatus(message, type = "", metrics = "") {
+function applyLanguage(lang) {
+  currentLang = lang === "th" ? "th" : "en";
+  try {
+    localStorage.setItem("pose-lang", currentLang);
+  } catch (e) {}
+
+  if (elements.langLabel) {
+    elements.langLabel.textContent = currentLang.toUpperCase();
+  }
+
+  if (elements.langToggle) {
+    elements.langToggle.setAttribute("aria-label", currentLang === "th" ? "Switch to English" : "เปลี่ยนเป็นภาษาไทย");
+    elements.langToggle.setAttribute("title", currentLang === "th" ? "Switch to English" : "เปลี่ยนเป็นภาษาไทย");
+  }
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (translations[currentLang] && translations[currentLang][key]) {
+      el.textContent = translations[currentLang][key];
+    }
+  });
+
+  document.querySelectorAll(".landmark-name").forEach((el) => {
+    const idx = parseInt(el.getAttribute("data-index"), 10);
+    if (!isNaN(idx) && translations[currentLang].landmarks[idx]) {
+      el.textContent = translations[currentLang].landmarks[idx];
+    }
+  });
+
+  refreshStatus();
+}
+
+function initLanguage() {
+  let savedLang = "th";
+  try {
+    savedLang = localStorage.getItem("pose-lang") || "th";
+  } catch (e) {}
+  applyLanguage(savedLang);
+
+  if (elements.langToggle) {
+    elements.langToggle.addEventListener("click", () => {
+      const nextLang = currentLang === "th" ? "en" : "th";
+      applyLanguage(nextLang);
+    });
+  }
+}
+
+function setStatusKey(key, type = "", metrics = "", args = null) {
+  lastStatusState = { key, type, metrics, args, rawMessage: "" };
+  refreshStatus();
+}
+
+function setStatusRaw(rawMessage, type = "", metrics = "") {
+  lastStatusState = { key: "", type, metrics, args: null, rawMessage };
+  refreshStatus();
+}
+
+function refreshStatus() {
+  const { key, type, metrics, args, rawMessage } = lastStatusState;
   elements.status.className = `status ${type}`.trim();
-  elements.statusText.textContent = message;
   elements.metrics.textContent = metrics;
+
+  if (rawMessage) {
+    elements.statusText.textContent = rawMessage;
+    return;
+  }
+
+  if (!key) return;
+  const langObj = translations[currentLang] || translations.en;
+  const val = langObj[key];
+  if (typeof val === "function") {
+    elements.statusText.textContent = val(args);
+  } else if (typeof val === "string") {
+    elements.statusText.textContent = val;
+  } else {
+    elements.statusText.textContent = key;
+  }
 }
 
 function settingsParams() {
@@ -92,17 +275,17 @@ function selectMode(mode) {
   elements.imageTab.setAttribute("aria-selected", String(showImage));
   elements.webcamTab.setAttribute("aria-selected", String(!showImage));
   if (showImage && webcamRunning) stopWebcam();
-  setStatus(showImage ? "Choose an image to detect a pose." : "Start the webcam when ready.");
+  setStatusKey(showImage ? "status_idle_image" : "status_idle_webcam");
 }
 
 function showSelectedImage(file) {
   if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-    setStatus("Choose a JPEG, PNG, or WebP image.", "error");
+    setStatusKey("status_invalid_file", "error");
     return;
   }
 
   if (file.size > 12 * 1024 * 1024) {
-    setStatus("The selected image is larger than 12 MB.", "error");
+    setStatusKey("status_file_too_large", "error");
     return;
   }
 
@@ -114,14 +297,14 @@ function showSelectedImage(file) {
   elements.uploadPrompt.hidden = true;
   elements.runImage.disabled = false;
   elements.replaceImage.hidden = false;
-  setStatus("Image ready. Select Detect pose.");
+  setStatusKey("status_image_ready");
 }
 
 async function detectPose() {
   if (!selectedFile) return;
 
   elements.runImage.disabled = true;
-  setStatus("Detecting pose locally...", "loading");
+  setStatusKey("status_detecting", "loading");
 
   const data = new FormData();
   data.append("image", selectedFile);
@@ -133,12 +316,13 @@ async function detectPose() {
     if (!response.ok) throw new Error(result.error || "Detection failed.");
 
     elements.imageResult.src = result.image;
-    const message = result.poseCount === 0
-      ? "No pose was detected. Try another image or lower the confidence settings."
-      : `${result.poseCount} pose${result.poseCount === 1 ? "" : "s"} detected.`;
-    setStatus(message, result.poseCount > 0 ? "success" : "", `${result.inferenceMs.toFixed(1)} ms`);
+    if (result.poseCount === 0) {
+      setStatusKey("status_no_pose", "");
+    } else {
+      setStatusKey("status_poses_found", "success", `${result.inferenceMs.toFixed(1)} ms`, result.poseCount);
+    }
   } catch (error) {
-    setStatus(error.message, "error");
+    setStatusRaw(error.message, "error");
   } finally {
     elements.runImage.disabled = false;
   }
@@ -151,7 +335,7 @@ function startWebcam() {
   elements.cameraPlaceholder.hidden = true;
   elements.startCamera.disabled = true;
   elements.stopCamera.disabled = false;
-  setStatus("Webcam detection is running locally.", "success");
+  setStatusKey("status_webcam_running", "success");
 }
 
 function handleWebcamError() {
@@ -162,7 +346,7 @@ function handleWebcamError() {
   elements.cameraPlaceholder.hidden = false;
   elements.startCamera.disabled = false;
   elements.stopCamera.disabled = true;
-  setStatus("The webcam could not be opened. Check the camera index and close other apps using it.", "error");
+  setStatusKey("status_webcam_error", "error");
 }
 
 function stopWebcam() {
@@ -172,7 +356,7 @@ function stopWebcam() {
   elements.cameraPlaceholder.hidden = false;
   elements.startCamera.disabled = false;
   elements.stopCamera.disabled = true;
-  setStatus("Webcam stopped.");
+  setStatusKey("status_webcam_stopped");
 }
 
 elements.imageTab.addEventListener("click", () => selectMode("image"));
@@ -216,4 +400,6 @@ window.addEventListener("beforeunload", () => {
 });
 
 initTheme();
+initLanguage();
 updateSliderOutputs();
+
