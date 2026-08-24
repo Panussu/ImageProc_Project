@@ -1,4 +1,6 @@
 const elements = {
+  themeToggle: document.querySelector("#theme-toggle"),
+  themeLabel: document.querySelector("#theme-toggle .theme-label"),
   imageTab: document.querySelector("#image-tab"),
   webcamTab: document.querySelector("#webcam-tab"),
   imagePanel: document.querySelector("#image-panel"),
@@ -27,6 +29,37 @@ let selectedFile = null;
 let previewUrl = null;
 let webcamRunning = false;
 let settingsRestartTimer = null;
+
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.setAttribute("data-theme", isDark ? "dark" : "default");
+  try {
+    localStorage.setItem("pose-theme", isDark ? "dark" : "default");
+  } catch (e) {}
+  if (elements.themeLabel) {
+    elements.themeLabel.textContent = isDark ? "Dark" : "Default";
+  }
+  if (elements.themeToggle) {
+    elements.themeToggle.setAttribute("aria-label", isDark ? "Switch to Default theme" : "Switch to Dark theme");
+    elements.themeToggle.setAttribute("title", isDark ? "Switch to Default theme" : "Switch to Dark theme");
+  }
+}
+
+function initTheme() {
+  let savedTheme = "default";
+  try {
+    savedTheme = localStorage.getItem("pose-theme") || "default";
+  } catch (e) {}
+  applyTheme(savedTheme);
+
+  if (elements.themeToggle) {
+    elements.themeToggle.addEventListener("click", () => {
+      const currentTheme = document.documentElement.getAttribute("data-theme") || "default";
+      const nextTheme = currentTheme === "dark" ? "default" : "dark";
+      applyTheme(nextTheme);
+    });
+  }
+}
 
 function setStatus(message, type = "", metrics = "") {
   elements.status.className = `status ${type}`.trim();
@@ -182,4 +215,5 @@ window.addEventListener("beforeunload", () => {
   if (previewUrl) URL.revokeObjectURL(previewUrl);
 });
 
+initTheme();
 updateSliderOutputs();
