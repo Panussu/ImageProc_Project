@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import base64
 import os
+import threading
 import time
+import webbrowser
 from pathlib import Path
 
 import cv2
@@ -143,4 +145,8 @@ def file_too_large(_error):
 if __name__ == "__main__":
     if not MODEL_PATH.is_file():
         raise FileNotFoundError(f"Pose Landmarker model not found: {MODEL_PATH}")
-    app.run(host="127.0.0.1", port=5000, debug=False, threaded=True)
+
+    host = "127.0.0.1"
+    port = 5000
+    threading.Timer(1.0, lambda: webbrowser.open(f"http://{host}:{port}")).start()
+    app.run(host=host, port=port, debug=False, threaded=True)
